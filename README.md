@@ -8,6 +8,8 @@
 
 **Hayın Takipçiler**, Instagram'da takip ettiğiniz kullanıcıları analiz etmenize ve yönetmenize yardımcı olan, tamamen açık kaynaklı bir tarayıcı uygulamasıdır. Native JavaScript ile yazılmıştır, herhangi bir framework bağımlılığı yoktur.
 
+> 📦 **Kaynak**: Bu proje, [InstagramUnfollowers](https://github.com/davidarroyo1234/InstagramUnfollowers) projesinden esinlenilerek oluşturulmuştur. Orijinal proje TypeScript ve React kullanırken, bu versiyon tamamen **Vanilla JavaScript** ile yeniden yazılmıştır ve herhangi bir build tool veya framework bağımlılığı gerektirmez.
+
 ## ⚠️ ÖNEMLİ UYARILAR
 
 - **Instagram ToS İhlali**: Bu uygulama Instagram'ın Kullanım Şartlarını ihlal edebilir
@@ -237,6 +239,17 @@ Katkıda bulunmak istiyorsanız, lütfen [CONTRIBUTING.md](CONTRIBUTING.md) dosy
 - 🐛 [Bug bildir](https://github.com/YOUR_USERNAME/hayin-takipciler/issues)
 - 💡 [Özellik öner](https://github.com/YOUR_USERNAME/hayin-takipciler/issues)
 - 🔧 [Pull Request gönder](https://github.com/YOUR_USERNAME/hayin-takipciler/pulls)
+
+## 🙏 Teşekkürler ve Kaynaklar
+
+Bu proje, [davidarroyo1234/InstagramUnfollowers](https://github.com/davidarroyo1234/InstagramUnfollowers) projesinden ilham alınarak oluşturulmuştur. Orijinal projeye ve katkıda bulunanlara teşekkürler!
+
+**Farklar:**
+- ✅ **Vanilla JavaScript**: React/TypeScript bağımlılığı kaldırıldı
+- ✅ **Build Tool Yok**: Webpack, npm veya başka bir build tool gerektirmez
+- ✅ **Tek Dosya**: Tüm kod tek bir JavaScript dosyasında
+- ✅ **Anında Kullanım**: Kopyala-yapıştır ile hemen kullanılabilir
+- ✅ **Daha Hafif**: Framework overhead'i yok
 
 ## ⚖️ Yasal Uyarı
 
