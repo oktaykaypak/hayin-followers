@@ -1,0 +1,278 @@
+{
+  "endpoints": [
+    {
+      "url": "https://www.instagram.com/graphql/query/",
+      "method": "GET",
+      "purpose": "Fetch followers list",
+      "parameters": {
+        "query_hash": "3dec7e2c57367ef3da3d987d89f9dbc8",
+        "variables": {
+          "id": "{{ds_user_id cookie}}",
+          "include_reel": "true",
+          "fetch_mutual": "false",
+          "first": "24",
+          "after": "{{end_cursor}}"
+        }
+      },
+      "risk": "high",
+      "authentication": "cookie-based",
+      "call_site": "Module 221, scanning useEffect"
+    },
+    {
+      "url": "https://www.instagram.com/web/friendships/{userId}/unfollow/",
+      "method": "POST",
+      "purpose": "Unfollow user",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded",
+        "x-csrftoken": "{{csrftoken cookie}}"
+      },
+      "risk": "high",
+      "authentication": "cookie-based",
+      "rate_limiting": {
+        "default_delay_ms": 4000,
+        "after_5_actions_delay_ms": 300000,
+        "randomization_percent": 30
+      },
+      "call_site": "Module 221, unfollowing useEffect"
+    }
+  ],
+  "suspicious_patterns": [
+    {
+      "type": "cookie_reading",
+      "severity": "high",
+      "location": "Module 135, getCookie()",
+      "cookies": ["ds_user_id", "csrftoken"],
+      "purpose": "authentication",
+      "snippet": "document.cookie.split(\"; \".concat(e,\"=\"))"
+    },
+    {
+      "type": "localStorage_usage",
+      "severity": "medium",
+      "location": "Module 221, Module 43",
+      "key": "iu_whitelisted-results",
+      "purpose": "persist_user_preferences",
+      "snippet": "localStorage.setItem(u.WHITELISTED_RESULTS_STORAGE_KEY, JSON.stringify(l))"
+    },
+    {
+      "type": "fetch_api_instagram_graphql",
+      "severity": "high",
+      "location": "Module 221, scanning useEffect",
+      "purpose": "automate_instagram_actions",
+      "snippet": "fetch(n).then((function(e){return e.json()}))"
+    },
+    {
+      "type": "fetch_api_unfollow",
+      "severity": "high",
+      "location": "Module 221, unfollowing useEffect",
+      "purpose": "automate_instagram_actions",
+      "snippet": "fetch((0,v.unfollowUserUrlGenerator)(n.id),{headers:{\"x-csrftoken\":e},method:\"POST\"})"
+    },
+    {
+      "type": "rate_limiting_bypass",
+      "severity": "medium",
+      "location": "Module 221",
+      "method": "randomized_delays",
+      "purpose": "avoid_detection",
+      "snippet": "sleep(Math.floor(Math.random()*(T.timeBetweenUnfollows-.7*T.timeBetweenUnfollows))+T.timeBetweenUnfollows)"
+    },
+    {
+      "type": "dom_manipulation",
+      "severity": "medium",
+      "location": "Module 221, entry point",
+      "purpose": "replace_page_content",
+      "snippet": "document.body.innerHTML=\"\""
+    },
+    {
+      "type": "clipboard_access",
+      "severity": "low",
+      "location": "Module 135, copyListToClipboard()",
+      "purpose": "copy_user_list",
+      "snippet": "navigator.clipboard.writeText(n)"
+    }
+  ],
+  "renamed_map": {
+    "e": "moduleExports",
+    "t": "module",
+    "n": "require",
+    "r": "result",
+    "o": "options",
+    "a": "array",
+    "l": "list",
+    "i": "index",
+    "u": "user",
+    "c": "config",
+    "s": "state",
+    "f": "function",
+    "_": "component",
+    "d": "data",
+    "p": "page",
+    "h": "header",
+    "m": "message",
+    "v": "value",
+    "g": "group",
+    "b": "button",
+    "y": "yield",
+    "w": "window",
+    "E": "Error",
+    "x": "xhr",
+    "T": "Type",
+    "C": "Component",
+    "N": "Node",
+    "U": "Update",
+    "O": "Object",
+    "P": "Props",
+    "R": "Response",
+    "F": "Filter",
+    "L": "List",
+    "A": "Attribute",
+    "M": "Method",
+    "I": "Input",
+    "D": "Data",
+    "W": "Wrapper",
+    "j": "json",
+    "H": "Handler",
+    "B": "Body",
+    "V": "View",
+    "z": "zero",
+    "G": "Group",
+    "Y": "Yield",
+    "q": "query",
+    "$": "selector",
+    "K": "Key",
+    "J": "Json",
+    "Z": "Zone",
+    "urlGenerator": "generateInstagramGraphQLUrl",
+    "unfollowUserUrlGenerator": "generateUnfollowEndpointUrl",
+    "getCookie": "readCookieValue",
+    "sleep": "delayExecution",
+    "getUsersForDisplay": "filterUsersByCriteria",
+    "getCurrentPageUnfollowers": "getPaginatedUsers",
+    "copyListToClipboard": "exportUsersToClipboard"
+  },
+  "risk_score": 6,
+  "risk_factors": [
+    "automated_api_interactions",
+    "session_token_usage",
+    "automated_unfollow_actions",
+    "rate_limiting_bypass_attempts",
+    "localStorage_data_persistence",
+    "dom_manipulation"
+  ],
+  "mitigating_factors": [
+    "no_external_data_exfiltration",
+    "no_eval_dynamic_code_execution",
+    "no_fingerprinting_tracking",
+    "no_websocket_eventsource",
+    "no_third_party_trackers",
+    "hostname_validation",
+    "user_initiated_actions"
+  ],
+  "data_sources": [
+    {
+      "type": "cookie",
+      "source": "document.cookie",
+      "read_by": "getCookie() function (Module 135)",
+      "cookies": ["ds_user_id", "csrftoken"],
+      "flows_to": ["instagram_graphql_api", "instagram_unfollow_endpoint"]
+    },
+    {
+      "type": "localStorage",
+      "source": "localStorage.getItem()",
+      "key": "iu_whitelisted-results",
+      "read_by": "Main app initialization (Module 221)",
+      "flows_to": ["application_state"]
+    },
+    {
+      "type": "api_response",
+      "source": "Instagram GraphQL API",
+      "read_by": "fetch().then() in scanning useEffect",
+      "flows_to": ["application_state", "localStorage", "clipboard"]
+    },
+    {
+      "type": "user_input",
+      "source": "DOM input elements",
+      "read_by": "onChange handlers",
+      "flows_to": ["display_filtering_logic"]
+    }
+  ],
+  "data_sinks": [
+    {
+      "type": "api_request",
+      "destination": "Instagram GraphQL API",
+      "method": "GET",
+      "data_sent": ["user_id", "pagination_cursor"]
+    },
+    {
+      "type": "api_request",
+      "destination": "Instagram Unfollow Endpoint",
+      "method": "POST",
+      "data_sent": ["user_id", "csrftoken"]
+    },
+    {
+      "type": "localStorage",
+      "destination": "Browser localStorage",
+      "data_sent": ["whitelisted_user_objects"]
+    },
+    {
+      "type": "clipboard",
+      "destination": "System clipboard",
+      "data_sent": ["sorted_username_list"]
+    },
+    {
+      "type": "console",
+      "destination": "Browser console",
+      "data_sent": ["error_messages", "debug_info"]
+    }
+  ],
+  "metadata": {
+    "bundle_type": "webpack",
+    "framework": "react/preact_18.3.1",
+    "file_size_bytes": 72302,
+    "sha256": "0b6aca6e92644b61581f01db358b4ff7a231d751d3bc2b2ca9c509068a1d5800",
+    "application_type": "instagram_unfollowers_automation_tool",
+    "hostname_restriction": "www.instagram.com"
+  },
+  "constants": {
+    "INSTAGRAM_HOSTNAME": "www.instagram.com",
+    "UNFOLLOWERS_PER_PAGE": 50,
+    "WHITELISTED_RESULTS_STORAGE_KEY": "iu_whitelisted-results",
+    "DEFAULT_TIME_BETWEEN_SEARCH_CYCLES_MS": 1000,
+    "DEFAULT_TIME_TO_WAIT_AFTER_FIVE_SEARCH_CYCLES_MS": 10000,
+    "DEFAULT_TIME_BETWEEN_UNFOLLOWS_MS": 4000,
+    "DEFAULT_TIME_TO_WAIT_AFTER_FIVE_UNFOLLOWS_MS": 300000,
+    "GRAPHQL_QUERY_HASH": "3dec7e2c57367ef3da3d987d89f9dbc8"
+  },
+  "recommendations": [
+    {
+      "priority": "critical",
+      "issue": "Instagram ToS Violation",
+      "recommendation": "Add prominent warning about ToS violation and account suspension risk"
+    },
+    {
+      "priority": "high",
+      "issue": "Cookie Handling",
+      "recommendation": "Ensure script is only loaded from trusted source, add CSP headers"
+    },
+    {
+      "priority": "medium",
+      "issue": "localStorage Data",
+      "recommendation": "Encrypt sensitive data before storing, add option to clear data"
+    },
+    {
+      "priority": "low",
+      "issue": "Console Logging",
+      "recommendation": "Remove or gate console logs behind debug flag"
+    },
+    {
+      "priority": "medium",
+      "issue": "DOM Manipulation",
+      "recommendation": "Use React portal instead of replacing body, add error boundaries"
+    },
+    {
+      "priority": "medium",
+      "issue": "Rate Limiting",
+      "recommendation": "Enforce minimum delay values, add warnings for aggressive settings"
+    }
+  ]
+}
+
